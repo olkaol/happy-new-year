@@ -55,9 +55,9 @@ function updateMusic() {
   if (background.paused) start();
   else fade(0, start);
 }
-for (const event of ["pointerdown", "keydown"])
-  window.addEventListener(event, () => {
-    if (unlocked) return;
+for (const event of ["pointerdown", "pointerup", "keydown"])
+  window.addEventListener(event, (interaction) => {
+    if (unlocked || (event === "pointerdown" && interaction.pointerType !== "mouse")) return;
     unlocked = true;
     updateMusic();
   }, { capture: true });
@@ -85,6 +85,7 @@ export const gameAudio = {
 export function mountAudioControls() {
   const controls = document.createElement("section");
   controls.className = "audio-controls";
+  controls.id = "gameAudioControls";
   controls.innerHTML = '<button type="button" aria-pressed="false"></button>' +
     '<label><span>Громкость</span><input type="range" min="0" max="100" aria-label="Громкость"></label>';
   const button = controls.querySelector("button");

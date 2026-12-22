@@ -1,0 +1,208 @@
+.touch-controls, .touch-window-jump { display: none; }
+
+@media (any-pointer: coarse) {
+  :root {
+    --safe-top: max(8px, env(safe-area-inset-top));
+    --safe-left: max(10px, env(safe-area-inset-left));
+    --safe-right: max(10px, env(safe-area-inset-right));
+    --safe-bottom: max(8px, env(safe-area-inset-bottom));
+    --touch-tray: clamp(80px, 16dvh, 118px);
+  }
+
+  #intro { padding-inline: var(--safe-left) var(--safe-right); }
+  #intro :is(input, select) { font-size: 16px; }
+  #intro button:not(.call) { min-height: 44px; }
+  body:has(#intro) .audio-controls {
+    inset: auto var(--safe-right) var(--safe-bottom) auto;
+  }
+  @media (max-width: 740px) {
+    #intro { padding-top: var(--safe-top); padding-bottom: 80px; }
+    #intro[data-phase="customize"] .stagewrap { top: env(safe-area-inset-top); }
+    #intro .elevator .call { display: grid; place-items: center; }
+    #intro .elevator .call img { object-fit: contain; }
+  }
+
+  body:has(#view) { height: 100dvh; overscroll-behavior: none; }
+  .game > .bottom, #view > #prompt { display: none; }
+  .touch-controls {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    justify-items: center;
+    align-items: center;
+    min-height: calc(var(--touch-tray) + var(--safe-bottom));
+    flex: none;
+    padding: 5px var(--safe-right) var(--safe-bottom) var(--safe-left);
+    background: #2b2538;
+    border-top: 1px solid #6c5976;
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+  body:has(dialog[open], #statsOverlay.open, #activityOverlay.open) .touch-controls {
+    visibility: hidden;
+  }
+  .joystick {
+    justify-self: start;
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: min(clamp(72px, 25vw, 106px), calc(var(--touch-tray) - 5px));
+    max-width: 100%;
+    aspect-ratio: 1;
+    border: 2px solid #a48ba8b5;
+    border-radius: 50%;
+    background: #4a3e55aa;
+    touch-action: none;
+    -webkit-touch-callout: none;
+  }
+  .joystick-ring {
+    position: absolute;
+    inset: 14%;
+    border: 1px dashed #c1a8c170;
+    border-radius: 50%;
+  }
+  .joystick-thumb {
+    width: 41%;
+    aspect-ratio: 1;
+    border: 2px solid #c9b2c9;
+    border-radius: 50%;
+    background: #947c9dd9;
+    pointer-events: none;
+  }
+  .touch-utilities { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px; }
+  .touch-utilities button {
+    width: auto;
+    min-width: 44px;
+    min-height: 44px;
+    padding: 4px 8px;
+    text-align: center;
+    font-size: 12px;
+    border-color: #796680;
+    border-radius: 9px;
+  }
+  #touchAction {
+    justify-self: end;
+    width: min(100%, 128px);
+    min-height: 62px;
+    padding: 5px;
+    font-size: 13px;
+    line-height: 1.15;
+    overflow-wrap: anywhere;
+    text-align: center;
+    border: 1px solid #d5ab73;
+    border-radius: 22px;
+    color: #fff0d6;
+    background: linear-gradient(#82633f, #604837);
+  }
+  #touchAction[hidden] { display: none; }
+  body:has(#view) .audio-controls {
+    display: none;
+    inset: auto auto calc(var(--touch-tray) + var(--safe-bottom) + 10px) 50%;
+    transform: translateX(-50%);
+    width: max-content;
+    max-width: calc(100vw - var(--safe-left) - var(--safe-right));
+  }
+  body:has(#view) .audio-controls.touch-audio-open { display: flex; }
+  body:has(dialog[open], #statsOverlay.open, #activityOverlay.open) .audio-controls { display: none; }
+  .audio-controls button { min-height: 44px; }
+  .audio-controls input { height: 28px; }
+
+  .sf-hud { inset: var(--safe-top) var(--safe-right) auto var(--safe-left); gap: 6px; }
+  .sf-hud .sf-quest { width: auto; max-width: min(70%, 360px); padding: 4px 8px; }
+  .sf-hud .sf-quest-toggle { min-height: 44px; gap: 6px; }
+  .sf-hud :is(.sf-quest-title, .sf-quest-title small, .sf-current) { font-size: 13px; }
+  .sf-hud .sf-quest-toggle[aria-expanded="false"] ~ .sf-current {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    overflow: hidden;
+  }
+  .sf-hud .sf-quest .sf-meter { margin-top: 2px; }
+  .sf-hud .sf-current { margin: 4px 0; }
+  .sf-hud .sf-tasklist { max-height: 24dvh; }
+  .sf-hud .sf-energy { min-width: 0; padding: 7px 8px; gap: 5px; }
+  .sf-hud .sf-energy .sf-icon { width: 18px; height: 18px; flex: none; }
+  .sf-hud .sf-energy strong { font-size: 19px; }
+  #view .notice { bottom: 8px; max-width: calc(100% - 24px); }
+  .game-toasts.sf-toast-area {
+    bottom: calc(var(--touch-tray) + var(--safe-bottom) + 8px);
+    right: var(--safe-right);
+    width: min(310px, calc(100% - var(--safe-left) - var(--safe-right)));
+    pointer-events: none;
+  }
+  .game-toasts .sf-toast { grid-template-columns: 24px 1fr; gap: 7px; padding: 7px 9px; }
+  .game-toasts .sf-toast :is(.sf-toast-icon, img) { width: 24px; height: 24px; }
+  .q-dialog.sf-panel .game-toasts {
+    position: static;
+    width: 100%;
+    margin: 8px 0 0;
+  }
+  .q-dialog.sf-panel {
+    max-height: calc(100dvh - var(--safe-top) - var(--safe-bottom) - 8px);
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
+  }
+  .q-dialog.sf-panel:not(.dialogue-window) {
+    inset: var(--safe-top) var(--safe-right) var(--safe-bottom) var(--safe-left);
+  }
+  .q-dialog.sf-panel.dialogue-window {
+    inset: auto var(--safe-right) var(--safe-bottom) var(--safe-left);
+    padding: 12px;
+    max-height: calc(100dvh - var(--safe-top) - var(--safe-bottom));
+  }
+  .q-dialog.sf-panel :is(input:not([type="checkbox"]), select, textarea) { font-size: 16px; }
+  .q-dialog.sf-panel :is(.sf-btn, .sf-close, .q3-swatch) { min-height: 44px; }
+  .q-dialog.sf-panel .sf-close { width: 44px; flex-shrink: 0; }
+  .q-dialog.sf-panel .sf-modal-title { top: 0; }
+  .q-dialog .sf-doc-footer { flex-wrap: wrap; }
+  .q-dialog .q-wires { touch-action: pan-y; }
+  .q-dialog .q-wires circle[data-wire] { r: 40; }
+  .q-dialog .q-wires circle[data-socket] { r: 62; }
+  .activity-overlay.open, .stats-overlay.open { overflow-y: auto; align-items: safe center; }
+  .stats-panel, .activity-panel { max-height: 100%; overflow: auto; }
+  .tree-finale .tree-announcement { padding: var(--safe-top) var(--safe-right) var(--safe-bottom) var(--safe-left); }
+
+  @media (max-width: 680px) {
+    .touch-utilities { flex-direction: column; }
+    .q-dialog.sf-panel:not(.dialogue-window), .q-dialog.sf-panel.dialogue-window {
+      width: auto;
+      max-width: none;
+      margin-inline: 0;
+      padding: 12px;
+    }
+    .q-dialog .sf-dialog-top { grid-template-columns: 46px minmax(0, 1fr); gap: 8px; }
+    .q-dialog .sf-portrait { width: 46px; height: 46px; }
+    .q-dialog :is(.sf-dialog-text, .sf-answers, .dialogue-options) { min-width: 0; }
+    .q-dialog .sf-answer { overflow-wrap: anywhere; }
+    .q-dialog .sf-modal-title h2 { font-size: 20px; }
+    .q-dialog .sf-paper-content, .q-dialog .sf-page { font-size: 14px; }
+    .q-dialog :is(.q3-star-layout, .q2-columns, .q3-plan) { grid-template-columns: minmax(0, 1fr); }
+    .q-dialog .q3-star-preview { max-width: 210px; height: auto; }
+    .q-dialog .q3-swatches { flex-wrap: wrap; }
+    .q-dialog .q3-swatch { width: 44px; }
+    .q-dialog .q3-plan-paper { min-width: 0; padding: 8px; }
+    .q-dialog .q3-schedule { grid-template-columns: 64px minmax(0, 1fr) minmax(0, 1.2fr); gap: 4px; }
+    .q-dialog .q3-schedule > strong, .q-dialog .q3-plan-card { font-size: 12px; }
+    .q-dialog .q3-plan-card { max-width: 100%; flex-wrap: wrap; justify-content: center; overflow-wrap: anywhere; }
+    .q-dialog .q3-plan-pool { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .q-dialog .q3-slot { min-width: 0; }
+    .q-dialog .q3-slot .sf-btn { padding: 4px; }
+    .q-dialog .q3-notes { max-height: none; }
+    .q-dialog .q3-plan-choices { order: -1; }
+    .q-dialog .q3-plan-sheet { display: flex; flex-direction: column; gap: 5px; }
+    .q-dialog .q3-plan-sheet > h2 { order: -2; }
+    .q-dialog .touch-window-jump { display: inline-flex; align-self: start; margin-block: 4px; }
+    .q-dialog :is(.q3-notes, .q3-plan-sheet, .q3-plan-choices, .q3-schedule, .mail-investigation .q2-card) { scroll-margin-top: 56px; }
+    .q-dialog .q2-ingredients { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .q-dialog .q2-recipe-spread { grid-template-columns: minmax(0, 1fr); }
+    .q-dialog .q2-table-scroll { max-height: 34dvh; overflow: auto; }
+    .q-dialog .q2-table :is(td, th) { min-width: 50px; }
+    .q-dialog .q2-table input { width: 24px; height: 24px; }
+    .q-dialog .achievement-actions { flex-wrap: wrap; }
+  }
+
+  @media (max-height: 550px) {
+    .touch-utilities { flex-direction: row; }
+    .sf-hud .sf-tasklist { max-height: 18dvh; }
+  }
+}

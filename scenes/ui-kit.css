@@ -1721,6 +1721,9 @@ body.finale-playing #view > .sf-hud { visibility: hidden; }
   padding-inline: 38px;
   text-align: center;
 }
+:is(.team-finale, .charmix-final, .achievement-panel) .sf-modal-title h2 {
+  transform: translateY(8px);
+}
 :is(.charmix-final, .achievement-panel) .sf-close {
   position: absolute;
   inset-inline-end: 0;
