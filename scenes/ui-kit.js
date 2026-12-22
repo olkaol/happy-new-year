@@ -113,3 +113,17 @@ function showResult(summary, counts, finish) {
   }
   requestAnimationFrame(animate);
 }
+
+function puzzleHelp(parent, attempts, solutionShown, reveal, finish) {
+  if (solutionShown) {
+    ui.text(parent, "Решение показано. Изучи его перед продолжением.");
+    ui.button(parent, "Продолжить с Роботом", () => {
+      showDialogue({
+        title: "Робот", actor: "robot", emotion: "happy",
+        lines: ["Бывает! Даже самым опытным специалистам иногда нужна помощь. Давай посмотрим на решение и продолжим наше расследование"],
+      }, { finish });
+    });
+  } else if (attempts >= 4) {
+    ui.button(parent, "Показать решение и продолжить", reveal).classList.add("secondary");
+  }
+}

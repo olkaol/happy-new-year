@@ -63,12 +63,19 @@ function createQuest01(data, hooks) {
       queue("diagnosis");
     commit();
   }
+  function tableStudy() {
+    return [
+      ["Книга", Boolean(state.bookOpened || state.bookNoteRead)],
+      ["Записка", Boolean(state.bookNoteRead)],
+      ["Резонатор", Boolean(state.resonatorInspected)],
+    ];
+  }
   function goal() {
     if (state.quest1Complete) return "complete";
     if (state.repairedResonator) return "return";
     if (state.workshopAccessGranted) return "workshop";
     if (state.diagnosed) return "admin";
-    if (state.gallerySolved) return "secret";
+    if (state.gallerySolved) return state.secretEntered ? "inspectTable" : "secret";
     if (state.galleryNoteRead) return "arrange";
     if (state.galleryOpened) return "gallery";
     return "exploration";
@@ -137,6 +144,7 @@ function createQuest01(data, hooks) {
     finish,
     explore,
     diagnose,
+    tableStudy,
     goal,
     stages,
     jump,

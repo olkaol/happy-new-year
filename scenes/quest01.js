@@ -206,6 +206,10 @@ function keeperNote() {
   );
 }
 function book(page = 0) {
+  if (!quest.state.bookOpened) {
+    quest.state.bookOpened = true;
+    quest.commit();
+  }
   const panel = ui.open("Книга благодарностей");
   const { book: [introduction, grantNote], gratitudes } = questData.config;
   const longText = gratitudes[8];
@@ -241,12 +245,16 @@ function book(page = 0) {
       );
     });
     slip.className = "sf-grant-slip";
+    slip.classList.toggle("study-highlight", !quest.state.bookNoteRead);
   } else {
     spreads[page].forEach((text, index) =>
       ui.text(index === 0 ? left : right, text, "sf-gratitude-text"));
   }
   if (page > 0) ui.button(nav, "← Предыдущая", () => book(page - 1)).classList.add("secondary");
-  if (page + 1 < spreads.length) ui.button(nav, "Следующая →", () => book(page + 1));
+  if (page + 1 < spreads.length) {
+    const next = ui.button(nav, "Следующая →", () => book(page + 1));
+    next.classList.toggle("study-highlight", page < 2 && !quest.state.bookNoteRead);
+  }
   ui.node("small", nav, `Разворот ${page + 1} / ${spreads.length}`);
   ui.button(nav, "К столу", table).classList.add("secondary");
 }
@@ -263,6 +271,13 @@ function experimentJournal(continueTo) {
     quest.state.journalRead ? "К подключению" : "Прочитано",
     continueTo,
   );
+}
+function tableStudyChecklist(list) {
+  list.replaceChildren();
+  const studied = quest.tableStudy();
+  const count = studied.filter(([, done]) => done).length;
+  ui.node("strong", list, `${questData.config.goals.inspectTable} · ${count}/${studied.length}`);
+  for (const [label, done] of studied) ui.node("span", list, (done ? "✓ " : "○ ") + label);
 }
 function table() {
   const state = quest.state;
@@ -287,12 +302,15 @@ function table() {
   bookButton.setAttribute("aria-label", "Открыть книгу благодарностей");
   ui.image(bookButton, "resonator/" + layout.bookOverlay.texture, "");
   place(bookButton, layout.bookOverlay);
+  bookButton.classList.toggle("study-highlight", !state.bookNoteRead);
   const display = ui.button(
     art,
     state.sourceRestored ? "Связь установлена" : "Ошибка подключения",
     () => {
       state.resonatorInspected = true;
+      display.classList.remove("study-highlight");
       quest.diagnose();
+      tableStudyChecklist(checklist);
       feedback.textContent = state.sourceRestored
         ? "Энергия успешно передана"
         : "Передача энергии невозможна";
@@ -301,6 +319,9 @@ function table() {
   const feedback = ui.text(panel, "", "q-feedback");
   display.className = "q-overlay q-display";
   place(display, layout.screen);
+  display.classList.toggle("study-highlight", state.bookNoteRead && !state.resonatorInspected);
+  const checklist = ui.node("div", panel, "", "table-study");
+  tableStudyChecklist(checklist);
   const lamp = ui.node("div", art, "", "q-overlay q-lamp");
   place(lamp, layout.statusLamp);
   if (state.sourceRestored) {

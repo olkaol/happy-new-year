@@ -1,0 +1,29 @@
+@media (hover: hover) {
+  :root body :is(button, a.sf-btn):not(:where(:disabled, [aria-disabled="true"],
+    .call, .sf-close, .stats-close, .q-slot, .q-overlay, .sf-grant-slip,
+    .sf-wire-end, .sf-port, .q3-swatch)) {
+    transition: background-color 170ms ease, border-color 170ms ease,
+      color 170ms ease, box-shadow 170ms ease;
+  }
+
+  :root body :is(button, a.sf-btn):is(:enabled, a):hover:not(:where(:disabled, [aria-disabled="true"],
+    [aria-pressed="true"], [aria-selected="true"], .active, .selected,
+    .call, .sf-close, .stats-close, .q-slot, .q-overlay, .sf-grant-slip,
+    .sf-wire-end, .sf-port, .q3-swatch)) {
+    background: var(--button-hover-background, #68523e);
+    border-color: var(--button-hover-border, #e7bc8c);
+    color: #fff0d6;
+    box-shadow: 0 0 10px rgba(231, 188, 140, 0.25);
+    cursor: pointer;
+  }
+
+  .gold,
+  .sf-btn:not(:where(.secondary, .ghost, .sf-answer)) {
+    --button-hover-background: #967342;
+    --button-hover-border: #f5d399;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    :root body :is(button, a.sf-btn) { transition-duration: 0s; }
+  }
+}

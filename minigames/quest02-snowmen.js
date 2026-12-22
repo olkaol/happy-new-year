@@ -23,6 +23,7 @@ function openSnowWorkshop(state) {
   let message = "";
   function render() {
     panel.replaceChildren();
+    questDialog.classList.toggle("snow-summary", state.helpersDelivered || state.snowSlot === null);
     ui.text(panel, "Приготовь двух помощников Деда Мороза.");
     const row = renderHelperPair(panel, state.helpers);
     if (state.helpersDelivered) return;
@@ -45,7 +46,8 @@ function openSnowWorkshop(state) {
       ui.text(panel, pairs[key]);
       if (pair.some((r) => r.ids.includes("empathy")))
         ui.text(panel, "В команде есть тот, кто замечает переживания детей");
-      ui.button(panel, "Готово", () => {
+      const actions = ui.node("div", panel, "", "snow-actions");
+      ui.button(actions, "Готово", () => {
         if (!validHelpers(state)) return;
         const newGoal = !state.twoHelpersReady ? "delivery" : null;
         advanceQuest02({ twoHelpersReady: true }, newGoal);
@@ -54,7 +56,8 @@ function openSnowWorkshop(state) {
       return;
     }
     if (state.snowSlot === null) {
-      ui.button(panel, "Приготовить второго", () => {
+      const actions = ui.node("div", panel, "", "snow-actions");
+      ui.button(actions, "Приготовить второго", () => {
         state.snowSlot = 1;
         checkpoint();
         render();
@@ -72,7 +75,8 @@ function openSnowWorkshop(state) {
       quest02Image(result, `snowmen/${preview.id}.png`, preview.name);
       ui.heading(result, preview.name);
       ui.text(result, preview.text);
-      ui.button(result, "Оставить помощника", () => {
+      const actions = ui.node("div", result, "", "snow-actions");
+      ui.button(actions, "Оставить помощника", () => {
         if (matchingSnowman(state.snowIngredients, recipes)?.id !== preview.id)
           return;
         if (state.helpers[state.snowSlot] !== preview.id)
@@ -84,7 +88,7 @@ function openSnowWorkshop(state) {
         checkpoint();
         render();
       });
-      ui.button(result, "Переделать", () => {
+      ui.button(actions, "Переделать", () => {
         state.snowPreview = null;
         checkpoint();
         render();

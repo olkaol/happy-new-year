@@ -66,15 +66,6 @@
   color: #ffe7bd;
   font-weight: 600;
   box-shadow: 0 2px 0 #241b25;
-  transition:
-    filter 0.12s,
-    transform 0.12s;
-}
-.sf-btn:hover {
-  filter: brightness(1.13);
-}
-.sf-btn:active {
-  transform: translateY(1px);
 }
 .sf-btn.secondary {
   background: #46394e;
@@ -1398,6 +1389,11 @@
   margin-bottom: 12px;
 }
 .q2-helper {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
   text-align: center;
   min-height: 84px;
 }
@@ -1710,18 +1706,76 @@ body.finale-playing #view > .sf-hud { visibility: hidden; }
 .tree-announcement h1 span { display: block; }
 .tree-announcement button { font: 600 17px system-ui, sans-serif; }
 .finale-playing :is(.sf-hud, #prompt, .game-toasts, .review-controls) { visibility: hidden; }
-.achievement-option { margin-left: 8px; }
-.q-dialog.sf-panel.achievement-panel { max-width: min(540px, 92vw); }
-.achievement-code { text-align: center; letter-spacing: .14em; }
-.charmix-final .sf-modal-title h2 {
-  flex: 1;
-  text-align: center;
-  padding-inline: 38px;
+.q-dialog.sf-panel:is(.team-finale, .charmix-final) { width: min(680px, 92vw); }
+.q-dialog.sf-panel.achievement-panel { width: min(570px, 92vw); }
+:is(.team-finale, .charmix-final, .achievement-panel) .sf-modal-title {
+  position: relative;
+  min-height: 36px;
+  margin-bottom: 8px;
+  align-items: center;
 }
-.charmix-final .sf-modal-title { position: relative; }
-.charmix-final .sf-close { position: absolute; right: 0; }
+:is(.team-finale, .charmix-final, .achievement-panel) .sf-modal-title h2 {
+  flex: 1;
+  margin: 0;
+  padding-inline: 38px;
+  text-align: center;
+}
+:is(.charmix-final, .achievement-panel) .sf-close {
+  position: absolute;
+  inset-inline-end: 0;
+}
+:is(.team-finale, .charmix-final, .achievement-panel) > section > p {
+  margin: 6px auto 12px;
+  line-height: 1.5;
+  text-align: center;
+}
+.team-finale-actions, .achievement-back {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  margin-top: 12px;
+}
+.achievement-panel .achievement-code {
+  display: block;
+  width: min(100%, 300px);
+  text-align: center;
+  font-size: 22px;
+  font-weight: 600;
+  letter-spacing: .14em;
+  padding: 14px 12px;
+  margin: 16px auto;
+}
+.achievement-actions, .snow-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+}
+.achievement-actions > a, .charmix-final-action > a { text-decoration: none; }
+.achievement-panel .q-feedback { color: #83c1bb; }
+.achievement-panel .q-feedback:empty { display: none; }
 .charmix-final .q2-columns { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .charmix-final .q2-card, .charmix-final-action { text-align: center; }
+.charmix-final-action { margin: 14px 0 4px; }
+
+.table-study {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px 16px;
+  margin: 10px 0;
+}
+.table-study > strong { flex-basis: 100%; }
+.table-study-list { display: block; margin-top: 3px; }
+.q-dialog :is(.q-overlay, .sf-grant-slip, .sf-btn).study-highlight {
+  box-shadow: 0 0 12px 3px #f4c77880;
+  animation: gratitude-study-glow 2.4s ease-in-out infinite;
+}
+@keyframes gratitude-study-glow {
+  50% { box-shadow: 0 0 21px 5px #f4c778bd; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .q-dialog :is(.q-overlay, .sf-grant-slip, .sf-btn).study-highlight { animation: none; }
+}
 
 .mail-investigation .q2-columns { grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); align-items: start; }
 .mail-investigation .q2-card { min-width: 0; }
@@ -1735,6 +1789,8 @@ body.finale-playing #view > .sf-hud { visibility: hidden; }
 .snow-workshop .q2-columns { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; }
 .snow-workshop .q2-ingredients { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 .q-dialog.sf-panel.snow-workshop { width: min(1360px, 95vw); }
+.q-dialog.sf-panel.snow-workshop.snow-summary { width: min(650px, 95vw); }
+.snow-summary > section > p, .q2-snow-result { text-align: center; }
 .q-dialog.snow-workshop .q2-ingredients button {
   display: grid;
   width: 100%;
@@ -1744,7 +1800,9 @@ body.finale-playing #view > .sf-hud { visibility: hidden; }
   align-content: start;
   gap: 5px;
   padding: 7px 8px;
+  text-align: center;
   white-space: normal;
+  hyphens: auto;
   overflow-wrap: anywhere;
 }
 .snow-workshop .q2-ingredients button span {
@@ -1789,7 +1847,27 @@ body.finale-playing #view > .sf-hud { visibility: hidden; }
   border-radius: 2px;
   min-height: 48px;
 }
-.holiday-plan .q3-schedule > strong { background: #e4c291; font-size: 13px; }
+.holiday-plan .q3-schedule > strong {
+  background: #e4c291;
+  color: #443022;
+  font-size: 13px;
+  font-weight: 600;
+}
+.holiday-plan .q3-schedule > small { color: #654a34; }
+.holiday-plan .q3-schedule.sf-unlock {
+  background: #ead1a8;
+  color: #443022;
+  border-color: #b89a70;
+}
+.holiday-plan .q3-plan-paper p:not(.q3-plan-confirmed) {
+  color: #493324;
+  line-height: 1.5;
+}
+.holiday-plan .q3-plan-paper .q3-plan-confirmed {
+  background: #334740;
+  border-color: #688f7c;
+  color: #e4ffea;
+}
 .q3-plan-pool { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 5px; }
 .q-dialog.holiday-plan :is(.q3-plan-card,.q3-slot .ghost,.q3-plan-pool .ghost) {
   color: #573920;
@@ -1857,155 +1935,4 @@ body.finale-playing #view > .sf-hud { visibility: hidden; }
   place-items: center;
   color: var(--sf-text);
   text-align: center;
-}
-/* =========================================
-   РУЧНЫЕ ФИНАЛЬНЫЕ ПРАВКИ
-   ========================================= */
-
-/* РАСПИСАНИЕ ПРАЗДНИКА */
-
-/* Фон таблицы после успешного решения */
-.q3-schedule.sf-unlock {
-  background: #ead1a8;
-  color: #443022;
-  border-color: #b89a70;
-}
-
-/* Цвет времени */
-.q3-schedule > strong,
-.q3-schedule.sf-unlock > strong {
-  color: #443022;
-  font-weight: 600;
-}
-
-/* Заголовки столбцов */
-.q3-schedule > small,
-.q3-schedule.sf-unlock > small {
-  color: #654a34;
-}
-
-/* Читаемый цвет текста на пергаменте */
-.q3-plan-paper {
-  color: #493324;
-}
-
-/* Описания и подсказки на пергаменте */
-.q3-plan-paper p {
-  color: #493324;
-  line-height: 1.5;
-}
-
-
-/* ИТОГОВОЕ ОКНО ШАРМИКСОВ */
-
-/* Центрирование абзацев */
-.charmix-final > p {
-  text-align: center;
-  line-height: 1.5;
-}
-
-/* Названия и описания номинаций */
-.charmix-final .q2-card {
-  text-align: center;
-}
-
-/* Область призыва к действию */
-.charmix-final-action {
-  text-align: center;
-  margin-top: 16px;
-  margin-bottom: 12px;
-}
-
-/* Кнопка отправки кейса */
-.charmix-final-action a {
-  text-decoration: none;
-  font-weight: 600;
-}
-
-/* Отступ после заголовка */
-.charmix-final .sf-modal-title {
-  margin-bottom: 12px;
-}
-
-/* =========================================
-   ОКНО ПОЛУЧЕНИЯ АЧИВКИ
-   ========================================= */
-
-/* Заголовок по центру */
-.achievement-panel .sf-modal-title {
-  position: relative;
-  margin-bottom: 20px;
-}
-
-.achievement-panel .sf-modal-title h2 {
-  flex: 1;
-  text-align: center;
-  padding-inline: 38px;
-}
-
-.achievement-panel .sf-close {
-  position: absolute;
-  right: 0;
-}
-
-/* Описание */
-.achievement-panel p {
-  text-align: center;
-  line-height: 1.5;
-}
-
-/* Индивидуальный код */
-.achievement-panel .achievement-code {
-  text-align: center;
-  font-size: 22px;
-  font-weight: 600;
-  letter-spacing: .14em;
-  padding: 18px 12px;
-  margin: 20px auto;
-}
-
-/* Кнопки по центру */
-.achievement-panel .q-actions {
-  display: flex;
-  flex-direction: row;
-  flex-wrap: wrap;
-  justify-content: center;
-  align-items: center;
-  gap: 12px;
-  width: 100%;
-  max-width: none;
-  margin: 20px auto 0;
-}
-
-/* Основные кнопки */
-.achievement-panel .q-actions > button,
-.achievement-panel .q-actions > a {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: auto;
-  min-height: 46px;
-  padding: 12px 18px;
-  margin: 0;
-  text-align: center;
-  text-decoration: none;
-}
-
-/* Возвращение в офис — отдельная строка */
-.achievement-panel .q-actions > .ghost {
-  flex-basis: 100%;
-  width: 100%;
-  background: transparent;
-  border-color: transparent;
-  box-shadow: none;
-  color: #e7bc8c;
-  text-align: center;
-  margin-top: 6px;
-}
-
-/* Сообщение о копировании кода */
-.achievement-panel .q-feedback {
-  text-align: center;
-  color: #83c1bb;
-  margin-top: 10px;
 }
