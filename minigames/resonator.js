@@ -27,7 +27,7 @@ function resonatorBoard(ui, quest) {
     return node;
   }
   function hit(node, label, action) {
-    if (state.repairedResonator) return;
+    if (state.repairedResonator || state.wireSolutionShown) return;
     node.setAttribute("tabindex", 0);
     node.setAttribute("role", "button");
     node.setAttribute("aria-label", label);
@@ -88,7 +88,7 @@ function resonatorBoard(ui, quest) {
       hit(handle, "Провод " + (i + 1), select);
       handle.dataset.wire = i;
       handle.onpointerdown = (event) => {
-        if (state.repairedResonator) return;
+        if (state.repairedResonator || state.wireSolutionShown) return;
         event.preventDefault();
         selected = i;
         drag = { i, point: end, origin: point(event), moved: false };
@@ -158,12 +158,42 @@ function resonatorBoard(ui, quest) {
     selected = null;
     draw();
   };
+  function repair() {
+    if (state.repairedResonator) return;
+    state.repairedResonator = true;
+    state.wireSolutionShown = false;
+    state.wireKitCollected = false;
+    quest.queue("repaired");
+    quest.commit();
+    gameAudio.effect("success");
+    if (panel.isConnected) {
+      draw();
+      renderActions();
+    } else resonatorBoard(ui, quest);
+    notify(questData.uiText.notifications.resonator, "item");
+  }
+
   function renderActions() {
     buttons.replaceChildren();
     if (state.repairedResonator) {
       feedback.classList.add("is-success");
       feedback.textContent =
         "Диагностика завершена. Все соединения восстановлены. Устройство готово к работе.";
+      ui.button(buttons, "Получен исправный Резонатор", ui.close);
+      return;
+    }
+    const showSolution = () => {
+      state.wires = layout.starts.map((wire) => wire.target - 1);
+      state.wireSolutionShown = true;
+      selected = null;
+      drag = null;
+      feedback.textContent = "";
+      quest.commit();
+      draw();
+      renderActions();
+    };
+    if (state.wireSolutionShown) {
+      puzzleHelp(buttons, 0, true, showSolution, repair);
       return;
     }
     ui.button(buttons, "Журнал испытаний", () =>
@@ -177,31 +207,25 @@ function resonatorBoard(ui, quest) {
       draw();
     }).classList.add("secondary");
     ui.button(buttons, "Проверить", () => {
-      if (state.wires.includes(null)) {
-        gameAudio.effect("error");
-        feedback.textContent = "Не все соединения восстановлены.";
-      } else if (
-        layout.starts.every((wire, i) => wire.target - 1 === state.wires[i])
-      ) {
-        state.repairedResonator = true;
-        state.wireKitCollected = false;
-        quest.queue("repaired");
-        quest.commit();
-        gameAudio.effect("success");
-        draw();
-        renderActions();
-        notify(questData.uiText.notifications.resonator, "item");
-        ui.button(buttons, "Получен исправный Резонатор", ui.close);
-      } else {
-        gameAudio.effect("error");
-        feedback.textContent =
-          failures[Math.min(state.wireAttempts++, failures.length - 1)];
-        quest.commit();
-        renderActions();
+      if (layout.starts.every((wire, i) => wire.target - 1 === state.wires[i])) {
+        repair();
+        return;
       }
+      state.wireFailedChecks = (state.wireFailedChecks ?? state.wireAttempts ?? 0) + 1;
+      gameAudio.effect("error");
+      if (state.wires.includes(null)) {
+        feedback.textContent = "Не все соединения восстановлены.";
+      } else {
+        const attempt = state.wireAttempts ?? 0;
+        feedback.textContent = failures[Math.min(attempt, failures.length - 1)];
+        state.wireAttempts = attempt + 1;
+      }
+      quest.commit();
+      renderActions();
     });
     if (state.wireAttempts >= 3)
       ui.button(buttons, "Подсказка", () => ui.inlineHint(left, "wireHint"));
+    puzzleHelp(buttons, state.wireFailedChecks ?? state.wireAttempts, false, showSolution, repair);
   }
   draw();
   renderActions();

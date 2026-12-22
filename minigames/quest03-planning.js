@@ -1,5 +1,5 @@
 function openOfficePlan(state) {
-  const { people, jobs, times, notes, messages, intro, hint } = finalData.plan;
+  const { people, jobs, times, notes, messages, intro, hint, solution } = finalData.plan;
   const plan = (state.schedule ??= {
     people: Array(5).fill(null),
     jobs: Array(5).fill(null),
@@ -11,7 +11,7 @@ function openOfficePlan(state) {
     feedback = "";
   const entry = (kind, id) => cards[kind].find((card) => card.id === id);
   function transfer(kind, id, index) {
-    if (state.planSolved || !entry(kind, id)) return;
+    if (state.planSolved || plan.solutionShown || !entry(kind, id)) return;
     const source = plan[kind].indexOf(id);
     const old = plan[kind][index];
     if (source === index) {
@@ -35,8 +35,8 @@ function openOfficePlan(state) {
     b.classList.add("secondary", "q3-plan-card");
     b.dataset.card = id;
     b.setAttribute("aria-pressed", selected?.id === id);
-    b.disabled = Boolean(state.planSolved);
-    b.draggable = !state.planSolved;
+    b.disabled = Boolean(state.planSolved || plan.solutionShown);
+    b.draggable = !b.disabled;
     b.ondragstart = (e) => {
       selected = { kind, id };
       e.dataTransfer.setData("text/plain", id);
@@ -75,6 +75,25 @@ function openOfficePlan(state) {
       }
     };
   }
+  function finish() {
+    if (state.planSolved) return;
+    state.planSolved = true;
+    plan.solutionShown = false;
+    checkpoint();
+    gameAudio.effect("success");
+    if (panel.isConnected) render();
+    else openOfficePlan(state);
+  }
+
+  function showSolution() {
+    plan.people = [...solution.people];
+    plan.jobs = [...solution.jobs];
+    plan.solutionShown = true;
+    selected = null;
+    checkpoint();
+    render();
+  }
+
   function render() {
     panel.replaceChildren();
     ui.text(panel, intro);
@@ -121,8 +140,12 @@ function openOfficePlan(state) {
     }
     ui.text(aside, finalData.plan.noteFooter, "q3-note-footer");
     if (state.planSolved) {
-      ui.text(schedule, "План согласован", "sf-unlock");
+      ui.text(schedule, "План согласован", "sf-unlock q3-plan-confirmed");
       ui.button(schedule, "Готово", ui.close);
+      return;
+    }
+    if (plan.solutionShown) {
+      puzzleHelp(schedule, plan.attempts, true, showSolution, finish);
       return;
     }
     for (const kind of ["people", "jobs"]) {
@@ -146,12 +169,10 @@ function openOfficePlan(state) {
     const actions = ui.node("div", schedule, "", "q-actions");
     ui.button(actions, "Проверить", () => {
       const outcome = validateOfficePlan(plan.people, plan.jobs, jobs);
-      gameAudio.effect(outcome === "ok" ? "success" : "error");
-      if (outcome === "ok") state.planSolved = true;
-      else {
-        plan.attempts++;
-        feedback = messages[outcome];
-      }
+      if (outcome === "ok") return finish();
+      gameAudio.effect("error");
+      plan.attempts = (plan.attempts ?? 0) + 1;
+      feedback = messages[outcome];
       checkpoint();
       render();
     });
@@ -167,6 +188,7 @@ function openOfficePlan(state) {
       ui.button(actions, "Подсказка", () => {
         schedule.querySelector(".q-feedback").textContent = hint;
       }).classList.add("secondary");
+    puzzleHelp(actions, plan.attempts, false, showSolution, finish);
   }
   render();
 }

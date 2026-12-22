@@ -198,17 +198,18 @@ function quest03Tick() {
   if (q.resultSeen && !q.finaleSeen) showTeamFinale();
 }
 function showTeamFinale() {
-  const panel = ui.open("С наступающим Новым годом!", true);
+  const panel = ui.open("С наступающим Новым годом!", true, "team-finale");
   for (const line of finalData.dialogues.team.split("\n")) ui.text(panel, line);
   const close = () => {
     setQuest03({ finaleSeen: true });
     ui.close();
   };
-  ui.button(panel, "Продолжить", close);
-  ui.button(panel, "Хочу получить ачивку", () => {
+  const actions = ui.node("div", panel, "", "team-finale-actions");
+  ui.button(actions, "Продолжить", close);
+  ui.button(actions, "Хочу получить ачивку", () => {
     close();
     openAchievement();
-  }).classList.add("ghost", "achievement-option");
+  }).classList.add("ghost");
 }
 function canClaimAchievement() {
   return gameState.quest03?.finaleSeen && statsValues().sources === 3 &&
@@ -229,8 +230,10 @@ function openAchievement() {
   code.readOnly = true;
   code.value = state.achievementCode;
   code.setAttribute("aria-label", "Индивидуальный код");
-  const actions = ui.node("div", panel, "", "q-actions");
+  const actions = ui.node("div", panel, "", "achievement-actions");
+  const back = ui.node("div", panel, "", "achievement-back");
   const status = ui.text(panel, "", "q-feedback");
+  status.setAttribute("role", "status");
   ui.button(actions, "Скопировать код", async () => {
     try {
       await navigator.clipboard.writeText(code.value);
@@ -244,7 +247,7 @@ function openAchievement() {
     }
   });
   finalLink(actions, "Перейти к форме", finalData.quest.awardForm);
-  ui.button(actions, "Вернуться в офис", ui.close).classList.add("ghost");
+  ui.button(back, "Вернуться в офис", ui.close).classList.add("ghost");
 }
 function talkQuest03Robot(q) {
   const d = finalData.dialogues;

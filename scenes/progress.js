@@ -183,18 +183,19 @@ function updateTasks() {
   const done = available ? index : 0;
   const tasks = $("taskList");
   const previous = tasks.dataset.step;
+  const study = quest.tableStudy();
+  const totalStudied = study.filter(([, done]) => done).length;
+  const studyProgress = ` · ${totalStudied}/${study.length}`;
+  const detail = step === "exploration"
+    ? ` · ${quest.state.explored.length}/2 — ${questData.config.explorationHint}`
+    : step === "secret" ? " · " + questData.config.secretHint
+    : step === "inspectTable" ? studyProgress : "";
+  $("currentTask").textContent = available ? formatGoal(questData.config, step) + detail : "";
   const revision = available ? step : "";
-  $("currentTask").textContent = available
-    ? formatGoal(questData.config, step) +
-      (step === "exploration"
-        ? ` · ${quest.state.explored.length}/2 — ${questData.config.explorationHint}`
-        : step === "secret"
-          ? " · " + questData.config.secretHint
-          : "")
-    : "";
-  if (previous === revision) return;
+  const studyRevision = step === "inspectTable" ? study.map(([, done]) => +done).join("") : "";
+  if (previous === revision && tasks.dataset.study === studyRevision) return;
   tasks.closest(".sf-quest").hidden = !available;
-  if (previous !== undefined && !dev) {
+  if (previous !== undefined && previous !== revision && !dev) {
     const earlier = order.indexOf(previous);
     if (earlier >= 0 && done > earlier)
       notify(questData.config.goals[previous], "completedTask");
@@ -210,6 +211,7 @@ function updateTasks() {
     }
   }
   tasks.dataset.step = revision;
+  tasks.dataset.study = studyRevision;
   $("taskCount").textContent = `Задания · ${done}/${available}`;
   $("hudQuestMeter").style.width =
     (available ? (done / available) * 100 : 0) + "%";
@@ -221,10 +223,15 @@ function updateTasks() {
     const text = document.createElement(i < done ? "s" : "span");
     text.textContent =
       formatGoal(questData.config, key) +
-      (key === "secret" && i === done
-        ? " · " + questData.config.secretHint
-        : "");
+      (key === "secret" && i === done ? " · " + questData.config.secretHint : "") +
+      (key === "inspectTable" && i === done ? studyProgress : "");
     entry.append(text);
+    if (key === "inspectTable" && i === done) {
+      const checklist = document.createElement("small");
+      checklist.className = "table-study-list";
+      checklist.textContent = study.map(([label, checked]) => (checked ? "✓ " : "○ ") + label).join(" · ");
+      text.append(checklist);
+    }
     tasks.append(entry);
   }
 }

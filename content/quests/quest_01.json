@@ -5,6 +5,7 @@
     "gallery": "Исследовать Галерею УКС",
     "arrange": "Восстановить порядок экспозиции",
     "secret": "Исследовать скрытое помещение",
+    "inspectTable": "Изучи все предметы на столе",
     "admin": "Запросить доступ в мастерскую гранта у сисадмина",
     "workshop": "Найти исправный Резонатор в мастерской гранта",
     "return": "Подключить исправный Резонатор к книге благодарностей",
@@ -92,6 +93,7 @@
     "gallery": "Галерея УКС",
     "arrange": "Галерея УКС",
     "secret": "Тайная комната за Галереей",
+    "inspectTable": "Тайная комната за Галереей",
     "admin": "Опенспейс 2",
     "workshop": "Мастерская гранта",
     "return": "Тайная комната за Галереей"
@@ -100,6 +102,7 @@
     "gallery": "museum_note",
     "arrange": "museum_exhibit",
     "secret": "gratitude_inspect",
+    "inspectTable": "gratitude_inspect",
     "admin": "sysadmin",
     "workshop": "grant_puzzle",
     "return": "gratitude_inspect"

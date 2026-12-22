@@ -164,6 +164,21 @@ function render(dt) {
         rect[1] += Math.round(Math.sin(elapsed * 1.8) * 0.9);
       if (o.asset !== "bare_tree" || !renderFinalTree(ctx, o, rect))
         drawAsset(sprite, ...rect);
+      if (activeRoom === "gratitude" &&
+        (o.id === "gratitude_book_112" && !quest.state.bookNoteRead ||
+          o.id === "gratitude_desk_111" && quest.state.bookNoteRead && !quest.state.resonatorInspected)) {
+        const [x, y, w, h] = rect;
+        const pulse = matchMedia("(prefers-reduced-motion: reduce)").matches ? 0.6 :
+          0.6 + 0.35 * Math.sin(elapsed * 2.8);
+        const light = ctx.createRadialGradient(x + w * 0.48, y + h * 0.44, 2,
+          x + w * 0.48, y + h * 0.44, w * 0.48);
+        light.addColorStop(0, "rgba(255, 215, 136, " + (0.32 * pulse) + ")");
+        light.addColorStop(1, "rgba(255, 215, 136, 0)");
+        ctx.save();
+        ctx.fillStyle = light;
+        ctx.fillRect(x, y - h * 0.4, w, h * 1.8);
+        ctx.restore();
+      }
       if (
         o.id === "gallery_note_table_107" &&
         !quest.state.galleryNoteRead &&

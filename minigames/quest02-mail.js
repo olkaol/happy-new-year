@@ -15,6 +15,20 @@ function openMailInvestigation(state) {
     logs: [],
     action: null,
   });
+  const review = Boolean(state.mailSolutionShown);
+  const readonly = state.mailSolved || review;
+  function submit() {
+    if (state.mailSolved) return;
+    gameAudio.effect("success");
+    advanceQuest02({ mailSolved: true, mailSolutionShown: false });
+    openMailReply(state);
+  }
+  function showSolution() {
+    state.mailForm = structuredClone(mail.solution);
+    state.mailSolutionShown = true;
+    checkpoint();
+    openMailInvestigation(state);
+  }
   const documents = [
     { id: "log", label: "Журнал отправлений", request: "Запросить журнал" },
     { id: "codes", label: "Справочник кодов" },
@@ -31,7 +45,7 @@ function openMailInvestigation(state) {
   const report = ui.node("section", grid, "", "q2-card");
   let feedback;
   function setField(key, value) {
-    if (state.mailSolved) return;
+    if (readonly) return;
     form[key] = value;
     checkpoint();
   }
@@ -56,7 +70,7 @@ function openMailInvestigation(state) {
         input.type = "checkbox";
         input.setAttribute("aria-label", row.id);
         input.checked = form[selection].includes(row.id);
-        input.disabled = Boolean(state.mailSolved);
+        input.disabled = Boolean(readonly);
         input.onchange = () => {
           changeCheck(selection, row.id, input.checked);
           tr.classList.toggle("selected", input.checked);
@@ -84,7 +98,7 @@ function openMailInvestigation(state) {
       b.classList.add("secondary");
       b.setAttribute("aria-pressed", doc === current);
     }
-    if (current.request && !state.documents.includes(current.id)) {
+    if (current.request && !review && !state.documents.includes(current.id)) {
       ui.button(docs, current.request, () => {
         if (!state.documents.includes(current.id))
           state.documents.push(current.id);
@@ -136,7 +150,7 @@ function openMailInvestigation(state) {
     for (const [index, text] of values.entries())
       ui.node("option", select, text).value = String(index);
     select.value = form[key] ?? "";
-    select.disabled = Boolean(state.mailSolved);
+    select.disabled = Boolean(readonly);
     select.onchange = () =>
       setField(key, select.value === "" ? null : Number(select.value));
   }
@@ -168,14 +182,14 @@ function openMailInvestigation(state) {
             : "№" + row.id + " · " + row.party;
         const chip = ui.button(
           root,
-          label + (state.mailSolved ? "" : " ×"),
+          label + (readonly ? "" : " ×"),
           () => {
             changeCheck(key, id, false);
             renderDocument();
           },
         );
         chip.classList.add("secondary");
-        chip.disabled = Boolean(state.mailSolved);
+        chip.disabled = Boolean(readonly);
       }
     }
   }
@@ -185,10 +199,13 @@ function openMailInvestigation(state) {
     report,
     "Передать в Северную почтовую службу",
     () => {
-      if (state.mailSolved) return;
+      if (readonly) return;
       const failure = checkMail(form, mail.solution);
       if (failure) {
+        state.mailAttempts = (state.mailAttempts ?? 0) + 1;
+        checkpoint();
         gameAudio.effect("error");
+        renderHelp();
         const hint = mail.hints[failure];
         feedback.replaceChildren();
         portrait(feedback, {
@@ -200,17 +217,20 @@ function openMailInvestigation(state) {
         feedback.hidden = false;
         return;
       }
-      gameAudio.effect("success");
-      advanceQuest02({ mailSolved: true });
-      report.classList.add("q2-mail-solved");
-      openMailReply(state);
+      submit();
     },
   );
-  button.disabled = Boolean(state.mailSolved);
+  button.disabled = Boolean(readonly);
   feedback = ui.node("div", report, "", "q2-mail-hint");
   feedback.setAttribute("role", "status");
   feedback.hidden = true;
   if (state.mailSolved) ui.text(report, "Обращение обработано", "sf-unlock");
+  const help = ui.node("div", report);
+  function renderHelp() {
+    help.replaceChildren();
+    if (!state.mailSolved) puzzleHelp(help, state.mailAttempts, review, showSolution, submit);
+  }
+  renderHelp();
   renderDocument();
 }
 function openMailReply(state) {
