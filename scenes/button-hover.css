@@ -13,7 +13,8 @@
     background: var(--button-hover-background, #68523e);
     border-color: var(--button-hover-border, #e7bc8c);
     color: #fff0d6;
-    box-shadow: 0 0 10px rgba(231, 188, 140, 0.25);
+    box-shadow: var(--button-focus-shadow, 0 0 0 transparent),
+      0 0 10px rgba(231, 188, 140, 0.25);
     cursor: pointer;
   }
 

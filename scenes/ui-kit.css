@@ -1539,8 +1539,9 @@
   gap: 7px;
 }
 .q-dialog.dialogue-window .sf-btn:focus-visible {
+  --button-focus-shadow: inset 0 0 0 1px var(--sf-muted);
   outline: 0;
-  box-shadow: inset 0 0 0 1px var(--sf-muted);
+  box-shadow: var(--button-focus-shadow);
 }
 .q-dialog.dialogue-window .sf-answer[aria-pressed="true"] {
   border-color: var(--sf-teal);
