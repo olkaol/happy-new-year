@@ -43,6 +43,9 @@ function openMailInvestigation(state) {
   const grid = ui.node("div", panel, "", "q2-columns");
   const docs = ui.node("section", grid, "", "q2-card");
   const report = ui.node("section", grid, "", "q2-card");
+  const jumpToReport = mobileWindowJump(panel, "К обращению", report);
+  grid.before(jumpToReport);
+  mobileWindowJump(report, "К документам", docs);
   let feedback;
   function setField(key, value) {
     if (readonly) return;
@@ -83,10 +86,11 @@ function openMailInvestigation(state) {
       for (const field of row.fields) ui.node("td", tr, field);
     }
   }
-  function showDocument(id) {
+  function showDocument(id, fromReport = false) {
     state.mailTab = id;
     checkpoint();
     renderDocument();
+    if (fromReport && compactTouchDialog.matches) docs.scrollIntoView({ block: "start" });
   }
   function renderDocument() {
     docs.replaceChildren();
@@ -158,10 +162,10 @@ function openMailInvestigation(state) {
   selectField(report, "1. Причина проблемы", "cause", mail.causes);
   const routeCount = ui.text(report, "");
   const selectedRoutes = ui.node("div", report, "", "q2-chips");
-  ui.button(report, "Открыть справочник маршрутов ›", () => showDocument("scope")).classList.add("ghost");
+  ui.button(report, "Открыть справочник маршрутов ›", () => showDocument("scope", true)).classList.add("ghost");
   const logCount = ui.text(report, "");
   const selectedLogs = ui.node("div", report, "", "q2-chips");
-  ui.button(report, "Открыть журнал отправлений ›", () => showDocument("log")).classList.add("ghost");
+  ui.button(report, "Открыть журнал отправлений ›", () => showDocument("log", true)).classList.add("ghost");
   function updateCounts() {
     routeCount.textContent =
       "2. Затронутые записи маршрутов · " + form.routes.length;

@@ -203,6 +203,7 @@ async function enter(state) {
     const office = new DOMParser().parseFromString(html, "text/html");
     const startup = document.getElementById("startup");
     const hoverStyles = document.getElementById("game-button-hover");
+    const mobileStyles = document.getElementById("mobile-styles");
     document.head.replaceChildren(
       document.getElementById("startup-style"),
       document.getElementById("audio-styles"),
@@ -226,7 +227,7 @@ async function enter(state) {
         .map((id) => `--sf-${id}:url("${questAsset("ui/" + id + ".png")}");`)
         .join("") +
       "}";
-    document.head.append(style, hoverStyles);
+    document.head.append(style, hoverStyles, mobileStyles);
     for (const file of [
       "scenes/ui-kit",
       "scenes/window-assets",

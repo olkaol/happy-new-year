@@ -30,7 +30,10 @@ function openOfficePlan(state) {
     const name = id === "P" ? gameState.profile.name : data.name;
     const b = ui.button(parent, name, () => {
       selected = selected?.id === id ? null : { kind, id };
+      const fromPool = parent.matches(".q3-plan-pool");
       render();
+      if (fromPool && selected && compactTouchDialog.matches)
+        panel.querySelector(".q3-schedule").scrollIntoView({ block: "start" });
     });
     b.classList.add("secondary", "q3-plan-card");
     b.dataset.card = id;
@@ -98,7 +101,7 @@ function openOfficePlan(state) {
     panel.replaceChildren();
     ui.text(panel, intro);
     const row = ui.node("div", panel, "", "q3-plan");
-    const schedule = ui.node("section", row, "", "q3-plan-paper");
+    const schedule = ui.node("section", row, "", "q3-plan-paper q3-plan-sheet");
     const filled = [...plan.people, ...plan.jobs].filter(Boolean).length;
     ui.heading(schedule, "Расписание · " + filled + "/10");
     const table = ui.node(
@@ -139,6 +142,8 @@ function openOfficePlan(state) {
       ui.text(note, text);
     }
     ui.text(aside, finalData.plan.noteFooter, "q3-note-footer");
+    row.before(mobileWindowJump(panel, "К заметкам", aside));
+    mobileWindowJump(aside, "К расписанию", schedule);
     if (state.planSolved) {
       ui.text(schedule, "План согласован", "sf-unlock q3-plan-confirmed");
       ui.button(schedule, "Готово", ui.close);
@@ -148,9 +153,10 @@ function openOfficePlan(state) {
       puzzleHelp(schedule, plan.attempts, true, showSolution, finish);
       return;
     }
+    const choices = ui.node("div", schedule, "", "q3-plan-choices");
     for (const kind of ["people", "jobs"]) {
-      ui.heading(schedule, kind === "people" ? "Участники" : "Задачи");
-      const pool = ui.node("div", schedule, "", "q3-plan-pool");
+      ui.heading(choices, kind === "people" ? "Участники" : "Задачи");
+      const pool = ui.node("div", choices, "", "q3-plan-pool");
       for (const data of cards[kind].filter(
         (data) => !plan[kind].includes(data.id),
       ))
@@ -164,6 +170,8 @@ function openOfficePlan(state) {
       ).classList.add("ghost");
       dropZone(pool, kind, -1);
     }
+    const backToCards = mobileWindowJump(schedule, "К карточкам", choices);
+    table.before(backToCards);
     ui.text(schedule, "Перетащи карточку в ячейку или выбери её кликом, затем нажми нужное место. Карточку можно снять или переставить.");
     ui.text(schedule, feedback, "q-feedback").setAttribute("role", "status");
     const actions = ui.node("div", schedule, "", "q-actions");

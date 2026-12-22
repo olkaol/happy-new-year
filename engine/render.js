@@ -10,8 +10,9 @@ function render(dt) {
     worldView.x = (WORLD.width - sw / scale) / 2;
     worldView.y = (WORLD.height - sh / scale) / 2;
   } else {
-    const defaultWorldWidth = 1100;
-    scale = Math.min(sw / defaultWorldWidth, sh / 630) * zoom;
+    scale = touchLayout.matches
+      ? Math.min(sw / 620, sh / 450)
+      : Math.min(sw / 1100, sh / 630) * zoom;
     const vw = sw / scale,
       vh = sh / scale;
     let targetX = player.x,

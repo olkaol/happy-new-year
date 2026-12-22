@@ -74,26 +74,95 @@ document.addEventListener("keydown", (e) => {
 });
 document.addEventListener("keyup", (e) => keys.delete(e.code));
 window.addEventListener("blur", () => keys.clear());
-const touchCodes = {
-  up: "ArrowUp",
-  down: "ArrowDown",
-  left: "ArrowLeft",
-  right: "ArrowRight",
-};
-for (const b of document.querySelectorAll(".dpad button")) {
-  const code = touchCodes[b.dataset.dir];
-  b.addEventListener("pointerdown", (e) => {
-    e.preventDefault();
-    b.setPointerCapture(e.pointerId);
-    keys.add(code);
-    if (overview) {
-      overview = false;
-      sync();
-    }
-  });
-  for (const ev of ["pointerup", "pointercancel", "lostpointercapture"])
-    b.addEventListener(ev, () => keys.delete(code));
+const touchLayout = matchMedia("(any-pointer: coarse)");
+const joystick = $("joystick");
+const touchAction = $("touchAction");
+const touchSound = $("touchSound");
+const thumb = joystick.querySelector(".joystick-thumb");
+const touchMotion = { x: 0, y: 0 };
+let movementPointer;
+let stickBounds;
+function resetTouchMotion() {
+  const pointer = movementPointer;
+  movementPointer = undefined;
+  touchMotion.x = touchMotion.y = 0;
+  thumb.style.transform = "";
+  if (pointer !== undefined && joystick.hasPointerCapture(pointer))
+    joystick.releasePointerCapture(pointer);
 }
+function moveStick(event) {
+  if (event.pointerId !== movementPointer) return;
+  const radius = stickBounds.width * 0.3;
+  const dx = (event.clientX - stickBounds.x - stickBounds.width / 2) / radius;
+  const dy = (event.clientY - stickBounds.y - stickBounds.height / 2) / radius;
+  const distance = Math.hypot(dx, dy);
+  const magnitude = Math.min(1, Math.max(0, (distance - 0.16) / 0.84));
+  touchMotion.x = distance ? (dx / distance) * magnitude : 0;
+  touchMotion.y = distance ? (dy / distance) * magnitude : 0;
+  const limit = Math.max(1, distance);
+  thumb.style.transform = `translate(${dx * radius / limit}px, ${dy * radius / limit}px)`;
+}
+function touchBlocked() {
+  return !ready || statsOpen || activityType || questDialog.open || finaleRunning;
+}
+joystick.addEventListener("pointerdown", (event) => {
+  if (event.pointerType === "mouse" || movementPointer !== undefined || touchBlocked()) return;
+  event.preventDefault();
+  setTouchAudio(false);
+  stickBounds = joystick.getBoundingClientRect();
+  movementPointer = event.pointerId;
+  joystick.setPointerCapture(movementPointer);
+  moveStick(event);
+  if (overview) {
+    overview = false;
+    sync();
+  }
+});
+joystick.addEventListener("pointermove", moveStick);
+for (const name of ["pointerup", "pointercancel", "lostpointercapture"])
+  joystick.addEventListener(name, (event) => {
+    if (event.pointerId === movementPointer) resetTouchMotion();
+  });
+window.addEventListener("blur", resetTouchMotion);
+window.addEventListener("pagehide", resetTouchMotion);
+document.addEventListener("visibilitychange", resetTouchMotion);
+matchMedia("(orientation: portrait)").addEventListener("change", resetTouchMotion);
+touchLayout.addEventListener("change", resetTouchMotion);
+function activateTouchAction() {
+  if (!touchBlocked() && nearTarget()) interact();
+}
+let actionPointer;
+touchAction.addEventListener("pointerdown", (event) => {
+  if (event.button !== 0 || actionPointer !== undefined || touchBlocked()) return;
+  event.preventDefault();
+  actionPointer = event.pointerId;
+  touchAction.setPointerCapture(actionPointer);
+});
+touchAction.addEventListener("pointerup", (event) => {
+  if (event.pointerId !== actionPointer) return;
+  actionPointer = undefined;
+  const { left, right, top, bottom } = touchAction.getBoundingClientRect();
+  if (event.clientX >= left && event.clientX <= right &&
+      event.clientY >= top && event.clientY <= bottom) activateTouchAction();
+});
+for (const name of ["pointercancel", "lostpointercapture"])
+  touchAction.addEventListener(name, (event) => {
+    if (event.pointerId === actionPointer) actionPointer = undefined;
+  });
+touchAction.onclick = (event) => {
+  if (!event.detail && !event.pointerType) activateTouchAction();
+};
+$("touchMenu").onclick = () => $("runMenu").click();
+function setTouchAudio(open) {
+  touchSound.setAttribute("aria-expanded", String(open));
+  $("gameAudioControls").classList.toggle("touch-audio-open", open);
+}
+touchSound.onclick = () => setTouchAudio(touchSound.getAttribute("aria-expanded") !== "true");
+document.addEventListener("pointerdown", (event) => {
+  if (touchSound.getAttribute("aria-expanded") === "true" &&
+      !event.target.closest("#touchSound, #gameAudioControls")) setTouchAudio(false);
+});
+
 function resize() {
   const rect = c.getBoundingClientRect();
   const dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -420,6 +489,13 @@ function interact() {
 }
 function updatePrompt() {
   const m = nearTarget();
+  if (touchLayout.matches) {
+    const label = !touchBlocked() && m ? m.label : "";
+    if (touchAction.textContent !== label) {
+      touchAction.textContent = label;
+      touchAction.hidden = !label;
+    }
+  }
   const val = m
     ? "E · " +
       m.label +
@@ -467,11 +543,18 @@ function moving(dir) {
   return allAct[dir].some((k) => keys.has(k));
 }
 function step(dt) {
-  if (statsOpen || activityType || questDialog.open || finaleRunning) return;
+  if (touchBlocked()) {
+    if (movementPointer !== undefined) resetTouchMotion();
+    return;
+  }
   elapsed += dt;
   updateCat(dt);
   let vx = (moving("right") ? 1 : 0) - (moving("left") ? 1 : 0),
     vy = (moving("down") ? 1 : 0) - (moving("up") ? 1 : 0);
+  if (!vx && !vy) {
+    vx = touchMotion.x;
+    vy = touchMotion.y;
+  }
   player.walking = false;
   if (!vx && !vy) {
     player.frame = 0;
@@ -487,7 +570,7 @@ function step(dt) {
   if (Math.abs(vx) > Math.abs(vy)) player.dir = vx > 0 ? "right" : "left";
   else player.dir = vy > 0 ? "front" : "back";
   const speed = 253;
-  let total = speed * dt,
+  let total = speed * dt * Math.min(1, len),
     n = Math.max(1, Math.ceil(total / 5)),
     m = total / n;
   let moved = false;

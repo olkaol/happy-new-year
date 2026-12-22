@@ -83,12 +83,15 @@ function resonatorBoard(ui, quest) {
       const select = () => {
         selected = i;
         draw();
-        svg.querySelector("[data-socket]")?.focus();
+        svg.querySelector("[data-socket]")?.focus({ preventScroll: true });
       };
       hit(handle, "Провод " + (i + 1), select);
+      handle.onclick = () => {
+        if (!state.repairedResonator && !state.wireSolutionShown) select();
+      };
       handle.dataset.wire = i;
       handle.onpointerdown = (event) => {
-        if (state.repairedResonator || state.wireSolutionShown) return;
+        if (state.repairedResonator || state.wireSolutionShown || event.pointerType === "touch") return;
         event.preventDefault();
         selected = i;
         drag = { i, point: end, origin: point(event), moved: false };

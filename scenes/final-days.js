@@ -276,9 +276,14 @@ function handleQuest03Action(action) {
   const q = gameState.quest03;
   if (!q?.arrivalDone) return false;
   const d = finalData.dialogues;
-  if (q.quest3Complete && d.greetings[action]) {
+  const guestLine = q.quest3Complete
+    ? d.greetings[action]
+    : q.star && q.starMessage && !q.starHung
+      ? d.partyWaiting[action]
+      : null;
+  if (guestLine) {
     quest03Dialogue({ actor: action, emotion: ["robot", "ded_moroz"].includes(action) ? "happy" : "neutral",
-      lines: [d.greetings[action]] }, () => {}, { preview: true });
+      lines: [guestLine] }, () => {}, { preview: true });
     return true;
   }
   if (action === "robot" && !q.introDone) {

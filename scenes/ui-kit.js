@@ -127,3 +127,10 @@ function puzzleHelp(parent, attempts, solutionShown, reveal, finish) {
     ui.button(parent, "Показать решение и продолжить", reveal).classList.add("secondary");
   }
 }
+
+const compactTouchDialog = matchMedia("(any-pointer: coarse) and (max-width: 680px)");
+function mobileWindowJump(parent, label, destination) {
+  const button = ui.button(parent, label, () => destination.scrollIntoView({ block: "start" }));
+  button.classList.add("secondary", "touch-window-jump");
+  return button;
+}
