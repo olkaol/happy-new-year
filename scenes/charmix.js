@@ -16,7 +16,11 @@ function updateCharmixHud() {
   button.replaceChildren();
   if (items.length) {
     charmixGraphic(button, items.at(-1));
-    ui.node("span", button, `Шармиксы · ${items.length}/10`);
+    const caption = ui.node("span", button, "", "charmix-hud-caption");
+    ui.node("span", caption, "Шармиксы");
+    ui.node("span", caption, " · ", "charmix-hud-separator");
+    ui.node("span", caption, `${items.length}/10`, "charmix-hud-count");
+    button.setAttribute("aria-label", `Коллекция шармиксов, ${items.length} из 10`);
   }
 }
 function handleCharmix(action) {

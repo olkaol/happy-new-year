@@ -38,26 +38,50 @@ function fade(to, complete = () => {}) {
   }
   fadeFrame = requestAnimationFrame(frame);
 }
-function play(audio, file) {
+function setTrack(audio, file) {
   audio.dataset.track = file;
   audio.src = globalThis.bundledAudio?.[file] ?? "assets/audio/" + file + ".mp3";
+}
+function play(audio, file) {
+  if (audio.dataset.track !== file) setTrack(audio, file);
+  else if (audio.currentTime) audio.currentTime = 0;
   return audio.play().catch(() => {});
+}
+let musicPlayback;
+function resumeMusic() {
+  if (!unlocked || currentDay !== day || !background.paused ||
+      document.hidden || musicPlayback) return;
+  const attempt = background.play().catch(() => {});
+  musicPlayback = attempt;
+  attempt.then(() => {
+    if (musicPlayback === attempt) musicPlayback = undefined;
+  });
 }
 function updateMusic() {
   if (!unlocked || currentDay === day) return;
   const next = day;
   const start = () => {
-    background.pause();
     currentDay = next;
-    play(background, "quest" + next + "_music");
+    background.pause();
+    setTrack(background, "quest" + next + "_music");
+    musicPlayback = undefined;
+    resumeMusic();
     fade(1);
   };
   if (background.paused) start();
   else fade(0, start);
 }
+// A browser interruption can pause a previously unlocked track. Keep its position
+// and retry on the next gesture if automatic resumption is blocked.
+background.addEventListener("pause", resumeMusic);
+document.addEventListener("visibilitychange", resumeMusic);
 for (const event of ["pointerdown", "pointerup", "keydown"])
   window.addEventListener(event, (interaction) => {
-    if (unlocked || (event === "pointerdown" && interaction.pointerType !== "mouse")) return;
+    if (event === "pointerdown" && interaction.pointerType !== "mouse") return;
+    if (unlocked) {
+      resumeMusic();
+      return;
+    }
     unlocked = true;
     updateMusic();
   }, { capture: true });
