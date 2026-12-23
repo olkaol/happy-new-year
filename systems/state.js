@@ -13,8 +13,10 @@ export function restore() {
 export function persist(save) {
   try {
     localStorage.setItem(key, JSON.stringify(save));
+    return true;
   } catch {
     console.warn("Сохранение недоступно");
+    return false;
   }
 }
 
