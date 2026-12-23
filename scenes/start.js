@@ -1,6 +1,7 @@
 import { gameAudio, mountAudioControls } from "../systems/audio.js";
 import { makeAvatar } from "../engine/avatar.js";
 import { restore, persist, clearProgress } from "../systems/state.js";
+import { startAnalytics } from "../systems/analytics.js";
 import { applyEvents } from "../systems/access.js";
 const params = new URLSearchParams(location.search);
 const dev = false;
@@ -12,6 +13,7 @@ const save =
       : structuredClone(stored)
     : stored;
 let savingEnabled = !dev;
+const reportSavedProgress = startAnalytics(save);
 window.gameAudio = gameAudio;
 gameAudio.day(save?.quest03 ? 3 : save?.quest02 ? 2 : 1);
 mountAudioControls();
@@ -197,7 +199,7 @@ async function enter(state) {
       restartRun,
       gameState: state,
       saveGame: () => {
-        if (savingEnabled) persist(state);
+        if (savingEnabled && persist(state)) reportSavedProgress(state);
       },
     });
     const office = new DOMParser().parseFromString(html, "text/html");
@@ -208,6 +210,7 @@ async function enter(state) {
       document.getElementById("startup-style"),
       document.getElementById("audio-styles"),
       document.getElementById("game-icon"),
+      ...document.querySelectorAll("#game-analytics-script"),
       ...office.head.childNodes,
     );
     document.body.replaceChildren(startup, ...office.body.childNodes);
