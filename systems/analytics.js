@@ -1,5 +1,5 @@
 // Public Website ID from Umami Cloud. Leave empty until the dashboard is ready.
-const websiteId = "";
+const websiteId = "94972553-8e52-4798-b133-e5569e19220e";
 const productionOrigin = "https://olkaol.github.io";
 const gamePath = "/happy-new-year/";
 const storagePrefix = "uks.floor.analytics.";
