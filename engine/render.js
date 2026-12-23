@@ -1,3 +1,9 @@
+const cameraHud = document.querySelector("#view > .sf-hud");
+let hudInset = 0;
+new ResizeObserver(() => {
+  hudInset = cameraHud.offsetTop + cameraHud.offsetHeight + 12;
+}).observe(cameraHud);
+
 function render(dt) {
   const sw = c.width,
     sh = c.height;
@@ -23,10 +29,16 @@ function render(dt) {
       vw > WORLD.width
         ? (WORLD.width - vw) / 2
         : Math.min(WORLD.width - vw, Math.max(0, cam.x - vw / 2));
+    const cameraY = cam.y - vh / 2;
+    // Keep room for the HUD near the top edge in screen units, then convert to world units.
+    const topInset = touchLayout.matches
+      ? Math.min(hudInset / c.clientHeight, 0.65) * vh
+      : 0;
+    const topAdjustedY = cameraY - Math.max(0, topInset - Math.max(0, cameraY));
     worldView.y =
       vh > WORLD.height
         ? (WORLD.height - vh) / 2
-        : Math.min(WORLD.height - vh, Math.max(0, cam.y - vh / 2));
+        : Math.min(WORLD.height - vh, Math.max(-topInset, topAdjustedY));
   }
   ctx.setTransform(
     scale,
